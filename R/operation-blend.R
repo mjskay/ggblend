@@ -52,6 +52,18 @@ blend_grob = function(grob, blend = "over", alpha = 1) {
     mask = rectGrob(gp = gpar(col = NA, fill = grDevices::rgb(0, 0, 0, alpha)))
     viewport(mask = mask)
   }
+
+  if (blend %in% c("in", "atop", "dest", "dest.in", "dest.out") &&
+      inherits(grob, "gTree") && length(grob$children) > 0L) {
+    # A transparent destination leaves these operations with nothing to draw.
+    operands = grob$children
+    if (!is.null(viewport)) {
+      operands = lapply(operands, groupGrob, vp = viewport)
+    }
+    combined = Reduce(function(dst, src) groupGrob(src, blend, dst = dst), operands)
+    return(setChildren(grob, gList(combined)))
+  }
+
   groupGrob(grob, blend, vp = viewport)
 }
 

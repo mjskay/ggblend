@@ -53,6 +53,47 @@ test_that("complex sequence of blends works", {
   )
 })
 
+test_that("blend modes that require a destination compose layers in order", {
+  without_warnings({
+    layers = list(
+      geom_rect(aes(xmin = 0, xmax = 2, ymin = 0, ymax = 1), fill = "red"),
+      geom_rect(aes(xmin = 1, xmax = 3, ymin = 0, ymax = 1), fill = "green"),
+      geom_rect(aes(xmin = 1.5, xmax = 2.5, ymin = 0, ymax = 1), fill = "blue")
+    )
+    base = ggplot(data.frame(i = 1))
+    operands = lapply(seq_along(layers), function(i) {
+      groupGrob(layer_grob(base + layers, i)[[1]])
+    })
+
+    for (mode in c("in", "atop", "dest", "dest.in", "dest.out")) {
+      plot = base + blend(layers, mode)
+      ggplotGrob(plot)
+      composed = layer_grob(plot, 4)[[1]]
+      expected = groupGrob(
+        operands[[3]], mode,
+        dst = groupGrob(operands[[2]], mode, dst = operands[[1]])
+      )
+      expect_equal_grob(unname(composed$children), gList(expected))
+    }
+  })
+})
+
+test_that("pairwise blending applies the alpha mask to each partition", {
+  without_warnings({
+    data = data.frame(x = 1:3, part = c("a", "b", "c"))
+    plot = ggplot(data, aes(x, x)) +
+      geom_point() |> partition(vars(part)) |> blend("atop", alpha = 0.5)
+    composed = layer_grob(plot, 1)[[1]]$children[[1L]]
+
+    expect_identical(composed$op, "atop")
+    expect_null(composed$vp)
+    expect_null(composed$dst$vp)
+    expect_s3_class(composed$src$vp$mask, "GridMask")
+    expect_s3_class(composed$dst$src$vp$mask, "GridMask")
+    expect_s3_class(composed$dst$dst$vp$mask, "GridMask")
+  })
+})
+
 
 # empty grobs -------------------------------------------------------------
 
