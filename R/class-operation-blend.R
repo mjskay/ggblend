@@ -47,6 +47,10 @@
 #' will be applied to each layer as a whole (if `alpha != 1`), then these layers
 #' will be blended together using the `blend` blend mode.
 #'
+#' When blending a group of grobs with `"in"`, `"atop"`, `"dest"`, `"dest.in"`,
+#' or `"dest.out"`, the first grob is the initial destination. Each following
+#' grob is applied as the source to the accumulated result.
+#'
 #' If a `blend()` is multiplied by a list of layers using `*`, it acts on each
 #' layer individually (as if each layer were passed to `blend()`).
 #'
