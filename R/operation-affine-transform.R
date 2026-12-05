@@ -109,9 +109,7 @@ check_affine_transform = function() {
           graphics device. In the mean time, you can disable this
           warning via {.run options(ggblend.check_affine_transform = FALSE)}.
         ',
-        ">" = 'For more information, see the {.emph Supported Devices} section of 
-          {.topic affine_transform}.
-        '
+        ">" = 'See the {.vignette ggblend::graphics-devices} vignette for graphics device setup.'
       ),
       class = "ggblend_transformations_not_supported_warning"
     )

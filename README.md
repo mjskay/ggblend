@@ -23,6 +23,9 @@ combine layers (or partitions of layers) using blend modes (like
 *ggblend* requires R ≥ 4.2, as blending and compositing support was
 added in that version of R.
 
+See [Graphics device setup](https://mjskay.github.io/ggblend/articles/graphics-devices.html)
+for choosing a device for scripts, R Markdown, or RStudio.
+
 ## Installation
 
 You can install *ggblend* from CRAN as follows:
