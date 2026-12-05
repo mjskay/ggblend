@@ -83,9 +83,7 @@ check_blend = function(blend) {
           graphics device. In the mean time, you can disable this
           warning via {.run options(ggblend.check_blend = FALSE)}.
         ',
-        ">" = 'For more information, see the {.emph Supported Devices} section of 
-          {.topic blend}.
-        '
+        ">" = 'See the {.vignette ggblend::graphics-devices} vignette for graphics device setup.'
       ),
       class = "ggblend_blend_not_supported_warning"
     )

@@ -25,7 +25,10 @@ Suggests:
     showtext,
     sysfonts,
     ggnewscale,
-    scales
+    scales,
+    knitr,
+    rmarkdown
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 BugReports: https://github.com/mjskay/ggblend/issues
 URL: https://mjskay.github.io/ggblend/, https://github.com/mjskay/ggblend

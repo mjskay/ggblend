@@ -1,0 +1,63 @@
+---
+title: "Graphics device setup"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Graphics device setup}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+`blend()` and `affine_transform()` use graphics features introduced in R 4.2. Support depends on the device that draws the plot.
+
+## Choose a device
+
+| Device | Support |
+| --- | --- |
+| `png(type = "cairo")`, `svg()`, `cairo_pdf()` | Support affine transformations, blend modes such as `"multiply"`, and Porter-Duff operators such as `"dest.out"`. Check that `capabilities("cairo")` is true. |
+| `pdf()` | Supports affine transformations and PDF blend modes such as `"multiply"`. |
+| `quartz()` | Supports compositing and affine transformations on macOS with R 4.3 or later. |
+| `ragg::agg_png()` | Supports groups and affine transformations from ragg 1.3.0. Check the installed device for your compositing operator. |
+
+Open the device you plan to use and check the operator you need. For example, the following checks whether the current device supports `"multiply"` and affine transformations.
+
+```{r, eval = FALSE}
+device <- grDevices::dev.capabilities()
+"multiply" %in% device$compositing
+isTRUE(device$transformations)
+```
+
+Some devices report incomplete capabilities. If ggblend warns, inspect the output on the target device. If it draws as expected, you can turn off the corresponding check with `options(ggblend.check_blend = FALSE)` or `options(ggblend.check_affine_transform = FALSE)`.
+
+## R scripts
+
+Open a supported file device before drawing. If you use ggplot2, call `print(p)` to draw your plot object `p` inside the script.
+
+```{r, eval = FALSE}
+grDevices::png("plot.png", type = "cairo", width = 800, height = 600)
+print(p)
+grDevices::dev.off()
+```
+
+## R Markdown
+
+Put these options in the setup chunk to use Cairo PNG output for the document. For one plot, set the same `dev` and `dev.args` options on its chunk.
+
+```{r, eval = FALSE}
+knitr::opts_chunk$set(dev = "png", dev.args = list(type = "cairo"))
+```
+
+## RStudio
+
+To use the Plots pane, open **Global Options**, then **General** and **Graphics**. Choose **Cairo PNG** or **AGG** as the graphics backend if available. AGG uses the installed version of ragg. Redraw the plot after changing the backend. You can also run the file-device example above and open the saved plot.
+
+## pkgdown
+
+To use Cairo SVG output for articles, set the device in `_pkgdown.yml`. Individual chunks can also set `dev = "svg"`.
+
+```yaml
+figures:
+  dev: svg
+  fig.ext: svg
+```
+
+For the underlying graphics features and device support, see Paul Murrell's [Groups, Compositing Operators, and Affine Transformations in R Graphics](https://doi.org/10.17608/k6.auckland.17009120).
